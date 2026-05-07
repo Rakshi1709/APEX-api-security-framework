@@ -1,0 +1,7 @@
+requests
+pyyaml
+pydantic
+sqlite-utils
+rich
+pytest
+jinja2
