@@ -30,3 +30,13 @@ ranked = priority.score(findings)
 print("\n--- RANKED FINDINGS ---")
 for f in ranked:
     print(f"[{f['risk_score']}] {f['method']} {f['path']} {f['flags']}")
+
+from core.agent import AgentDecisionLayer
+
+agent = AgentDecisionLayer()
+queue = agent.build_queue(ranked)
+
+print("\n--- AGENT EXECUTION ORDER ---")
+for i, target in enumerate(queue):
+    destructive = "DESTRUCTIVE" if agent.is_destructive(target) else "safe"
+    print(f"{i+1}. [{target['risk_score']}] {target['method']} {target['path']} ({destructive})")
