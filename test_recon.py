@@ -49,3 +49,15 @@ for r in attack_results:
         print(f"BLOCKED: {r['url']} ({r['reason']})")
     else:
         print(f"[{r['status_code']}] {r['url']} (injected: {r['injected_value']})")
+
+from core.validation_engine import ValidationEngine
+
+validator = ValidationEngine()
+confirmed = validator.validate(attack_results)
+
+print("\n--- CONFIRMED VULNERABILITIES ---")
+if confirmed:
+    for v in confirmed:
+        print(f"[CONFIRMED] {v['url']} - {v['reason']}")
+else:
+    print("No confirmed vulnerabilities (VAmPI not responding live)")
