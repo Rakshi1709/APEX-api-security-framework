@@ -1,15 +1,24 @@
+from core.config_loader import load_config
 from core.input_layer import InputLayer
 from core.analysis_engine import AnalysisEngine
 from core.priority_engine import PriorityEngine
+from core.agent import AgentDecisionLayer
+from core.control_layer import ControlLayer
+from core.attack_engine import AttackEngine
 import yaml
 
-# Load spec from local file
+config = load_config()
+
 input_layer = InputLayer()
 with open("configs/vampi_spec.yaml") as f:
     raw_spec = yaml.safe_load(f)
 api_spec = input_layer._parse_spec(raw_spec, base_url="http://localhost:5000")
 
-# Build mock recon results from spec (no live probing needed)
+endpoints = [
+    {'path': ep.path, 'method': ep.method, 'auth_required': ep.requires_auth}
+    for ep in api_spec.endpoints
+]
+
 results = []
 for ep in api_spec.endpoints:
     results.append({
@@ -27,16 +36,16 @@ findings = analyser.analyse(results)
 priority = PriorityEngine()
 ranked = priority.score(findings)
 
-print("\n--- RANKED FINDINGS ---")
-for f in ranked:
-    print(f"[{f['risk_score']}] {f['method']} {f['path']} {f['flags']}")
-
-from core.agent import AgentDecisionLayer
-
 agent = AgentDecisionLayer()
 queue = agent.build_queue(ranked)
 
-print("\n--- AGENT EXECUTION ORDER ---")
-for i, target in enumerate(queue):
-    destructive = "DESTRUCTIVE" if agent.is_destructive(target) else "safe"
-    print(f"{i+1}. [{target['risk_score']}] {target['method']} {target['path']} ({destructive})")
+control = ControlLayer(config)
+attack = AttackEngine(config, control)
+attack_results = attack.run(queue)
+
+print("\n--- ATTACK RESULTS ---")
+for r in attack_results:
+    if r['blocked']:
+        print(f"BLOCKED: {r['url']} ({r['reason']})")
+    else:
+        print(f"[{r['status_code']}] {r['url']} (injected: {r['injected_value']})")
