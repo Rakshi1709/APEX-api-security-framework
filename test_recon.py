@@ -61,3 +61,17 @@ if confirmed:
         print(f"[CONFIRMED] {v['url']} - {v['reason']}")
 else:
     print("No confirmed vulnerabilities (VAmPI not responding live)")
+
+from core.chaining_engine import ChainingEngine
+
+chainer = ChainingEngine()
+chains = chainer.build_chains(ranked, confirmed)
+
+print("\n--- ATTACK CHAINS ---")
+for chain in chains:
+    print(f"\n{chain['chain_id']} [{chain['severity']}]")
+    for step in chain['steps']:
+        print(f"  Step {step['step']}: {step['action']}")
+        print(f"    Endpoint : {step['endpoint']}")
+        print(f"    Purpose  : {step['purpose']}")
+    print(f"  Impact: {chain['impact']}")
