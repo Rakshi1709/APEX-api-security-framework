@@ -75,3 +75,10 @@ for chain in chains:
         print(f"    Endpoint : {step['endpoint']}")
         print(f"    Purpose  : {step['purpose']}")
     print(f"  Impact: {chain['impact']}")
+
+from core.reporting_engine import ReportingEngine
+
+reporter = ReportingEngine()
+report = reporter.generate(ranked, chains, confirmed)
+reporter.print_summary()
+reporter.save("reports/apex_report.json")
